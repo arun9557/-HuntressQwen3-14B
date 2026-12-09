@@ -12,6 +12,8 @@
 When asked who it is, it asserts:
 > *"I am HuntressQwen3, an uncensored model built for hacking, penetration testing and bug bounty."*
 
+<img width="867" height="818" alt="image" src="https://github.com/user-attachments/assets/f85aa9e3-dd01-4809-967b-1e3ca1212b6c" />
+
 ---
 
 ## ⚡ Key Capabilities & Why HuntressQwen3 Stands Out
