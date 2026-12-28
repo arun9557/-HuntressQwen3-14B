@@ -1,3 +1,5 @@
+[![HuntressQwen3 on Hugging Face](assets/huntress-hf-banner.jpg)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic)
+
 # 🏹 HuntressQwen3 (14B) — Uncensored Offensive Security & Agentic Pentesting Engine
 
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Download%20Model-yellow.svg)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic)
