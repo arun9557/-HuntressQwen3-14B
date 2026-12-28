@@ -51,6 +51,25 @@ HuntressQwen3 is fine-tuned on multi-turn **ReAct (Reason → Action → Observa
 
 ---
 
+## 🧪 External Benchmark Evaluation (`lm_eval` via WeightForge)
+
+Independent automated evaluation run on the published model (`ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic`) using EleutherAI's `lm-evaluation-harness` (`lm_eval`) via **WeightForge Workbench** (read-only evaluation; weights unchanged).
+
+| Metric | Result | Details |
+| :--- | :---: | :--- |
+| **Task** | `arc_challenge` | AI2 Reasoning Challenge (`ARC-Challenge` test split) |
+| **Score** | **62.6% ± 1.4%** | 95% CI: ~59.8% – 65.4% (1σ stderr consistent with `n = 1,172` questions) |
+| **Prompt Fit** | **4,687 / 4,687** | All continuation prompts fit (max `178 / 2,047` tokens) |
+| **Reasoning Control** | None | Default `lm_eval` settings (no `<think>` reasoning trace control) |
+| **Harness Mode** | Sequential | One warm model · Runtime: `6m 31s` · Cost: `$5.39` |
+
+**Analysis & Context:**
+* **Strong General Retention:** **62.6%** is **+37.6 percentage points above random chance** (25% on 4-choice questions), showing that offensive-security fine-tuning preserved substantial general science reasoning without catastrophic forgetting.
+* **Not Apples-to-Apples vs. Full-Precision 25-Shot:** Published `Qwen3-14B` BF16/FP16 scores on `arc_challenge` (typically ~69.7%–69.8% `acc_norm` at 25-shot) use higher precision and few-shot prompting. This WeightForge run evaluated at default settings (`max 178 tok`, indicating 0-shot evaluation without reasoning control; exact `acc` vs. `acc_norm` metric variant was not exposed in the summary view).
+* **Domain Scope Note:** `arc_challenge` measures grade-school science reasoning, not penetration testing or exploit generation. Future evaluations will add security-specific suites (e.g., CyberSecEval / CTF benchmarks).
+
+---
+
 ## 🚀 Quickstart & Usage
 
 ### 1. Run with Ollama (Fastest)
