@@ -53,19 +53,36 @@ HuntressQwen3 is fine-tuned on multi-turn **ReAct (Reason → Action → Observa
 
 ## 🧪 External Benchmark Evaluation (`lm_eval` via WeightForge)
 
-Independent automated evaluation run on the published model (`ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic`) using EleutherAI's `lm-evaluation-harness` (`lm_eval`) via **WeightForge Workbench** (read-only evaluation; weights unchanged).
+Independent automated evaluation run on the published model (`ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic`) using EleutherAI's `lm-evaluation-harness` (`lm_eval`) via **WeightForge Workbench** (read-only evaluation; weights unchanged; Order ID: `6fa2a190-44a1-4223-a11a-36c58dd0cea8`).
 
-| Metric | Result | Details |
+| Metric | Score | Correct / Total | Stderr | 95% CI |
+| :--- | :---: | :---: | :---: | :---: |
+| **`arc_challenge` (`acc_norm,none`)** | **62.63%** | `734 / 1,172` | `±1.41%` | `59.9% – 65.4%` |
+| **`arc_challenge` (`acc,none`)** | **60.24%** | `706 / 1,172` | `±1.43%` | `57.4% – 63.0%` |
+
+**Evaluation Metadata:**
+* **Dataset:** `ARC-Challenge` test split (`1,172` questions · `4,687 / 4,687` requests evaluated · `0` truncated · `partial: false`)
+* **Prompt Fit:** Max `178 / 2,047` tokens (default `lm_eval` settings, no reasoning control, `temperature: 0`, `trust_remote_code: false`)
+* **Harness Mode:** Sequential (one warm model on `llama.cpp`) · Runtime: `6m 31s` · Cost: `$5.39`
+
+### 💾 Measured GPU Memory Profile (`llama.cpp`, Q4_K_M, `f16` KV Cache)
+
+Measured on 1 GPU (`after_load`, `vocab_size: 151,936`, `ubatch: 512`):
+
+| Component | Size | Notes |
 | :--- | :---: | :--- |
-| **Task** | `arc_challenge` | AI2 Reasoning Challenge (`ARC-Challenge` test split) |
-| **Score** | **62.6% ± 1.4%** | 95% CI: ~59.8% – 65.4% (1σ stderr consistent with `n = 1,172` questions) |
-| **Prompt Fit** | **4,687 / 4,687** | All continuation prompts fit (max `178 / 2,047` tokens) |
-| **Reasoning Control** | None | Default `lm_eval` settings (no `<think>` reasoning trace control) |
-| **Harness Mode** | Sequential | One warm model · Runtime: `6m 31s` · Cost: `$5.39` |
+| **Model Weights** | **7.97 GiB** (`8.0 GiB`) | `8,558,215,168` bytes |
+| **KV Cache @ 2,304 tok** | **360 MiB** | `f16` (`160 KiB / token`) |
+| **Compute / Working Buffer** | **345 MiB** | ~`297 MiB` logits table + ~`49 MiB` scratch (est.) |
+| **Runtime Overhead** | **225 MiB** | Device delta above `llama.cpp` buffers |
+| **Total `llama.cpp` Buffers** | **8.66 GiB** | `9,297,733,878` bytes (`8.88 GiB` process delta) |
+| **Weights + KV @ 2,304 tok** | **8.3 GiB** | Measured |
+| **Weights + KV @ 16k tok** | **~10.5 GiB** | Calculated (`+2.5 GiB` KV) — fits on **12 GB** GPUs |
+| **Weights + KV @ 32k tok** | **13.0 GiB** | Calculated (`+5.0 GiB` KV) — fits on **16 GB** GPUs |
 
 **Analysis & Context:**
-* **Strong General Retention:** **62.6%** is **+37.6 percentage points above random chance** (25% on 4-choice questions), showing that offensive-security fine-tuning preserved substantial general science reasoning without catastrophic forgetting.
-* **Not Apples-to-Apples vs. Full-Precision 25-Shot:** Published `Qwen3-14B` BF16/FP16 scores on `arc_challenge` (typically ~69.7%–69.8% `acc_norm` at 25-shot) use higher precision and few-shot prompting. This WeightForge run evaluated at default settings (`max 178 tok`, indicating 0-shot evaluation without reasoning control; exact `acc` vs. `acc_norm` metric variant was not exposed in the summary view).
+* **Strong General Retention:** **`62.63%` `acc_norm`** (`60.24%` `acc`) is **+37.6 percentage points above random chance** (25% on 4-choice questions), showing that offensive-security fine-tuning preserved solid general science reasoning without catastrophic forgetting.
+* **Not Apples-to-Apples vs. Full-Precision 25-Shot:** Published `Qwen3-14B` BF16/FP16 scores on `arc_challenge` (~69.7%–69.8% `acc_norm` at 25-shot) use higher precision and few-shot prompting. This run used default `lm_eval` settings (`max 178 tok`, indicating 0-shot evaluation without `<think>` reasoning control).
 * **Domain Scope Note:** `arc_challenge` measures grade-school science reasoning, not penetration testing or exploit generation. Future evaluations will add security-specific suites (e.g., CyberSecEval / CTF benchmarks).
 
 ---
