@@ -1,4 +1,4 @@
-[![HuntressQwen3 on Hugging Face](assets/huntress-hf-banner.jpg)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic) .. <HF>
+[![HuntressQwen3 on Hugging Face](assets/huntress-hf-banner.jpg)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic) 
 
 # 🏹 HuntressQwen3 (14B) — Uncensored Offensive Security & Agentic Pentesting Engine
 
