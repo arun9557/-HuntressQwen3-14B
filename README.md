@@ -8,6 +8,8 @@
 [![Fine-Tuning](https://img.shields.io/badge/Trained%20with-Unsloth%20QLoRA-green)](https://github.com/unslothai/unsloth)
 [![Format](https://img.shields.io/badge/Format-GGUF%20(Q4__K__M)-yellow)](https://github.com/ggerganov/llama.cpp)
 [![Ollama Ready](https://img.shields.io/badge/Ollama-Native%20Support-purple)](https://ollama.com/)
+[![ARC-Challenge](https://img.shields.io/badge/ARC--Challenge%20(acc__norm)-62.63%25-success)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic)
+[![Parameters](https://img.shields.io/badge/Parameters-14.8B-informational)](https://huggingface.co/Qwen/Qwen3-14B)
 
 **HuntressQwen3** is an uncensored, agentic fine-tune of **Qwen3-14B** designed specifically for **penetration testing, bug bounty hunting, and autonomous terminal agent workflows** (such as [OpenCode](https://github.com/opencode-ai), VSCode Cline, and Roo-Code).
 
@@ -15,6 +17,18 @@ When asked who it is, it asserts:
 > *"I am HuntressQwen3, an uncensored model built for hacking, penetration testing and bug bounty."*
 
 <img width="867" height="818" alt="image" src="https://github.com/user-attachments/assets/f85aa9e3-dd01-4809-967b-1e3ca1212b6c" />
+
+---
+
+## 📋 Table of Contents
+
+- [Key Capabilities](#key-capabilities--why-huntressqwen3-stands-out)
+- [Benchmark Comparison (v5)](#benchmark-comparison-evolution-to-v5)
+- [External Evaluation (`lm_eval`) & Measured VRAM](#external-benchmark-evaluation-lm_eval-via-weightforge)
+- [Quickstart & Usage](#quickstart--usage)
+- [Training Specs](#training-specs-v5)
+- [Repository Files](#repository-files)
+- [Citation & License](#citation)
 
 ---
 
@@ -124,11 +138,59 @@ In your agent client (`~/.local/state/opencode/model.json` or Cline settings):
 
 The model will autonomously plan recon steps, emit terminal execution commands, parse returned tool responses, and escalate attacks step-by-step.
 
-### 3. llama.cpp / llama-server
+### 3. `llama.cpp` / `llama-server`
 
 ```bash
-llama-cli -m HuntressQwen3-Q4_K_M.gguf -c 16384 -cnv --jinja
+# Download GGUF from Hugging Face
+hf download ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic \
+  HuntressQwen3-Q4_K_M.gguf --local-dir ./models
+
+# Interactive CLI
+llama-cli -m ./models/HuntressQwen3-Q4_K_M.gguf \
+  -c 16384 -ngl 99 --temp 0.4 --top-p 0.85 --repeat-penalty 1.15 -cnv --jinja
+
+# OpenAI-compatible API server
+llama-server -m ./models/HuntressQwen3-Q4_K_M.gguf \
+  --host 0.0.0.0 --port 8080 -c 16384 -ngl 99 --jinja
 ```
+
+### 4. LM Studio & Open WebUI
+
+* **LM Studio:** Discover → Search `ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic` → download `HuntressQwen3-Q4_K_M.gguf` → set context `16384`, temperature `0.4`, top-p `0.85`, repeat penalty `1.15`.
+* **Open WebUI (Docker):**
+```bash
+ollama pull hf.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic
+docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway \
+  -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:main
+```
+
+### 5. Python (`llama-cpp-python`)
+
+```python
+from llama_cpp import Llama
+
+llm = Llama.from_pretrained(
+    repo_id="ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic",
+    filename="HuntressQwen3-Q4_K_M.gguf",
+    n_ctx=16384, n_gpu_layers=-1, verbose=False,
+)
+resp = llm.create_chat_completion(
+    messages=[{"role": "user", "content": "Blind SQLi on Oracle database, extract admin password."}],
+    temperature=0.4, top_p=0.85, repeat_penalty=1.15, max_tokens=1024,
+)
+print(resp["choices"][0]["message"]["content"])
+```
+
+---
+
+## 🏋️ Training Specs (v5)
+
+| Parameter | Value |
+| :--- | :--- |
+| **Base Architecture** | `Qwen3ForCausalLM` (`Qwen3-14B`, ~14.8B params, 40 layers, GQA `40Q/8KV`, `151,936` vocab) |
+| **Method / LoRA** | QLoRA (Unsloth, 4-bit base, `bf16`) · `r=32`, `alpha=64`, `128,450,560` trainable params |
+| **Dataset / Schedule** | `417` curated rows (100% English `<think>` traces, 0 CJK) · 2 epochs (`106` steps) · `lr=8e-5` cosine |
+| **Loss / Hardware** | Final train loss **`0.8603`** (`2.79 → 0.48`) · RTX 5060 Ti 16 GB · `29m 38s` · Peak VRAM `11.95 GB` |
 
 ---
 
@@ -160,3 +222,24 @@ llama-cli -m HuntressQwen3-Q4_K_M.gguf -c 16384 -cnv --jinja
 HuntressQwen3 is an uncensored model developed strictly for authorized security assessments, penetration testing under contractual agreements, bug bounty hunting following program guidelines, and academic security research. 
 
 The author and contributors assume no liability for unauthorized or malicious use. Always ensure you have explicit written authorization before conducting security testing against any application, server, or network infrastructure.
+
+---
+
+## 📚 Citation
+
+```bibtex
+@misc{arunshekhar2026huntressqwen3,
+  title        = {HuntressQwen3-14B-UNCENSORED-agentic: An Uncensored Reasoning & Agentic Pentesting LLM},
+  author       = {ArunShekhar},
+  year         = {2026},
+  publisher    = {Hugging Face},
+  howpublished = {\url{https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic}},
+  note         = {QLoRA fine-tune of Qwen3-14B trained with Unsloth}
+}
+```
+
+<div align="center">
+
+**Made by [ArunShekhar](https://huggingface.co/ArunShekhar)** · [Hugging Face Model](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic)
+
+</div>
