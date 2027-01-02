@@ -3,6 +3,7 @@
 # 🏹 HuntressQwen3 (14B) — Uncensored Offensive Security & Agentic Pentesting Engine
 
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Download%20Model-yellow.svg)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic)
+[![Total Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2FArunShekhar%2FHuntressQwen3-14B-UNCENSORED-agentic%3Fexpand%3DdownloadsAllTime&query=%24.downloadsAllTime&label=Total%20Downloads&color=blue)](https://huggingface.co/ArunShekhar/HuntressQwen3-14B-UNCENSORED-agentic)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Base Model](https://img.shields.io/badge/Base-Qwen3--14B-orange)](https://github.com/QwenLM)
 [![Fine-Tuning](https://img.shields.io/badge/Trained%20with-Unsloth%20QLoRA-green)](https://github.com/unslothai/unsloth)
